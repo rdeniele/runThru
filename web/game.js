@@ -388,17 +388,16 @@ function boss() {
   box(1006,131,198,15,"#420c25",7);
   box(1006,131,198*r.hp/r.required,15,"#ff7668",7);
 }
-function rails() {
+function targets() {
   const phase=(g.time-g.chart.track.offset+g.chart.beat)%g.chart.beat;
   const pulse=(1-phase/g.chart.beat)**3;
   for(const lane of [0,1]) {
     const y=lanes[lane];
-    box(X,y-34,970,68,"#fff6e7aa",28);
-    box(X,y-2,950,4,colors[lane]+"99");
-    oval(X,y,53+6*pulse,53+6*pulse,ink);
-    oval(X,y,49+6*pulse,49+6*pulse,colors[lane]);
-    oval(X,y,42,42,"#fff9e7");
-    text(lane?"High":"Low",X,y+10,28);
+    const radius=40+3*pulse;
+    oval(X,y,radius,radius,ink);
+    oval(X,y,radius-3,radius-3,colors[lane]);
+    oval(X,y,32,32,"#fff9e7");
+    text(lane?"High":"Low",X,y+8,22);
   }
 }
 function notes() {
@@ -410,12 +409,12 @@ function notes() {
     const x=X+remaining*760/travel;
     const y=lanes[n.lane];
     if(n.fruit) {
-      oval(x,y,53,53,"#16765d");
-      text("Shield",x,y-60,24,mint);
+      oval(x,y,41,41,"#16765d");
+      text("Shield",x,y-48,22,mint);
     }
-    oval(x,y,45,45,n.fruit?mint:colors[n.lane]);
-    oval(x,y,41,41,"#fff7dc");
-    sprite(n.kind,x,y+35,70);
+    oval(x,y,35,35,n.fruit?mint:colors[n.lane]);
+    oval(x,y,32,32,"#fff7dc");
+    sprite(n.kind,x,y+27,54);
   }
 }
 function impacts() {
@@ -472,7 +471,7 @@ function hud() {
 function draw() {
   world();
   const outro=g.time>=Rhythm.duration;
-  if(!outro) { rails(); boss(); notes(); }
+  if(!outro) { targets(); boss(); notes(); }
   fighter(); impacts(); hud();
   if(outro) text("Finish!",640,348,90,gold);
 }
