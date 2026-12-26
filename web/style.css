@@ -94,6 +94,20 @@ article{border:3px solid var(--ink);box-shadow:0 7px var(--ink)}
 }
 .team button{text-shadow:none}
 .team b{background-size:560% auto}
+.team [data-hero="1"] b{background-position:0 49%}
+.team [data-hero="2"] b{background-image:url(art/jun.png);background-size:470% auto;background-position:3.4% 0}
+.result{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:3%}
+.result canvas{width:100%;height:min(36vh,250px);pointer-events:none}
+.result+footer{margin-top:1em;gap:.65em}
+@media(max-width:600px) and (orientation:portrait){
+  .result{display:block;font-size:min(4vw,17px)}
+  .result canvas{height:24vh;margin-bottom:1vh}
+  .result+footer button{font-size:5vw;padding:.45em .6em}
+}
+@media(max-height:500px){
+  .result p{margin:.5em 0}
+  .result+footer button{padding:.35em .65em}
+}
 #home:not([hidden])~nav{left:calc(3% + 10 * clamp(17px,1.8vw,34px))}
 #overlay:not([hidden])~nav{display:none}
 @media(max-aspect-ratio:5/4){#home:not([hidden])~nav{left:3%}}

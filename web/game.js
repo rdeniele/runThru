@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
 const art = {}, sounds = {};
-for (const name of ["classic","attacks","snacks","menu"]) {
+for (const name of ["classic","attacks","snacks","menu","jun","defeat","victory"]) {
   art[name] = new Image();
   art[name].src = "art/"+name+".png";
 }
@@ -69,7 +69,7 @@ function transient(from,to,level,length,type="sine",delay=0) {
 }
 function hitSound(note) {
   if(profile.muted || !audio) return;
-  const [pitch,tail,click]=[[265,68,1600],[640,240,3100],[195,88,1150]][g.hero];
+  const [pitch,tail,click]=[[265,68,1600],[640,240,3100],[330,54,2200]][g.hero];
   const strength=note.grade==="perfect"?1:.78;
   transient(pitch*(note.lane?1.28:1),tail,.55*strength,.145);
   transient(click,650,.58*strength,.068,"noise");
@@ -162,11 +162,11 @@ function book(index=chapter()) {
     chapter()===4?"Relay reunited!":(journal[chapter()+1][0]-profile.meters)+" m to the next entry",actions);
 }
 const maps = [["Riverfront","Easy"],["Blossom Park","Hard"],["Neon Heights","Expert"]];
-const team = [["Airi","Boxing"],["Mina","Pickleball"],["Jun","Basketball bump"]];
+const team = [["Airi","Boxing"],["Mina","Pickleball"],["Jun","Taekwondo"]];
 const frames = [
   [[30,18,213,295],[289,18,208,308],[544,20,212,297],[799,19,209,307],[1054,15,204,250],[1300,24,208,289]],
   [[44,371,203,268],[306,370,184,281],[560,374,194,267],[817,370,186,281],[1072,365,183,225],[1325,379,185,259]],
-  [[50,699,194,279],[316,699,165,291],[570,700,181,281],[830,701,165,291],[1082,691,166,233],[1333,706,172,273]]
+  [[90,22,292,388],[562,20,233,408],[958,22,296,388],[1432,19,237,409]]
 ];
 const sprites = {
   burger:[59,102,326,306], fries:[474,57,303,352], donut:[832,119,389,289],
@@ -185,7 +185,7 @@ function setup() {
     <div class="choices">${maps.map(([name,level],i)=>
     `<button data-route="${i}" aria-pressed="${route===i}" style="background-position:0 ${[0,51,100][i]}%">${name}<span>${level} · ${Rhythm.tracks[i].bpm} BPM</span></button>`).join("")}</div>
     <div class="choices team">${team.map(([name,perk],i)=>
-    `<button data-hero="${i}" aria-pressed="${hero===i}"><b style="background-position:0 ${[0,49,96][i]}%"></b>${name}<span>${perk}</span></button>`).join("")}</div>
+    `<button data-hero="${i}" aria-pressed="${hero===i}"><b></b>${name}<span>${perk}</span></button>`).join("")}</div>
     <div class="instructions">${guide()}</div><footer><button data-do="home">Back</button><button data-do="go" class="primary">Run as ${team[hero][0]}</button></footer>`;
 }
 function pause() {
@@ -218,6 +218,23 @@ function finish() {
     ${r.perfect} Perfect · ${r.good} Good · ${r.miss} Miss · ${r.extra} Extra<br>
     Max combo ${r.max} · ${r.fruit}/4 fruit · ${r.hp===0?"Boss beaten":"Boss escaped"}`,progress,
     [["home","Home"],["book","Journal"],["retry","Replay"]]);
+  resultPortrait(g.hero,title==="Lose");
+}
+function resultPortrait(id,lost) {
+  const sheet=lost ? (id===2 ? art.jun : art.defeat) : art.victory;
+  const third=sheet.width/3;
+  const [x,y,w,h]=lost && id===2 ? [1390,450,330,437] : [id*third,0,third,sheet.height];
+  const portrait=document.createElement("canvas");
+  portrait.width=w;
+  portrait.height=h;
+  portrait.setAttribute("role","img");
+  portrait.setAttribute("aria-label",team[id][0]+(lost?" catching their breath":" celebrating"));
+  portrait.getContext("2d").drawImage(sheet,x,y,w,h,0,0,w,h);
+  const article=$("article"), row=document.createElement("div"), stats=document.createElement("div");
+  row.className="result";
+  while(article.firstElementChild!==article.lastElementChild) stats.append(article.firstElementChild);
+  row.append(portrait,stats);
+  article.prepend(row);
 }
 const loader = $("#loading");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -351,7 +368,7 @@ function sprite(kind,x,y,h) {
 const attacks=[
   [[72,22,266,381],[464,22,300,381],[875,17,304,379]],
   [[78,448,268,350],[471,448,330,351],[883,442,315,368]],
-  [[82,846,253,372],[468,842,296,375],[876,835,323,396]]
+  [[105,465,240,407],[510,475,308,397],[967,450,292,352]]
 ];
 function shieldAura(x,y) {
   const pulse=g.shieldPulse;
@@ -388,13 +405,14 @@ function fighter() {
   shieldAura(age<.155?237:182,y-96);
   if(age<.24) {
     const [sx,sy,w,h]=attacks[g.hero][age<.155?1+a.lane:0];
-    const size=195*w/h;
+    const height=g.hero===2 && age<.155 && a.lane ? 174 : 195;
+    const size=height*w/h;
     const x=age<.155 ? X-size-12 : 201-size/2;
-    ctx.drawImage(art.attacks,sx,sy,w,h,x,y-195,size,195);
+    ctx.drawImage(g.hero===2?art.jun:art.attacks,sx,sy,w,h,x,y-height,size,height);
     if(age<.155){
       ctx.save();
       ctx.translate(X,lanes[a.lane]);
-      ctx.strokeStyle=["#ef4047","#2979d1","#fa8a29"][g.hero];
+      ctx.strokeStyle=["#ef4047","#2979d1","#159e96"][g.hero];
       ctx.lineWidth=8;
       ctx.beginPath();ctx.arc(-38,0,50+age*240,-1.1,1.1);ctx.stroke();
       ctx.restore();
@@ -402,8 +420,8 @@ function fighter() {
   } else {
     const phase=g.time/g.chart.beat*4;
     const [x,sy,w,h]=frames[g.hero][Math.floor(phase)%4];
-    const scale=[.62,.68,.65][g.hero];
-    ctx.drawImage(art.classic,x-3,sy-3,w+6,h+6,178-w*scale/2,y-h*scale-4*Math.sin(phase*Math.PI),w*scale,h*scale);
+    const scale=[.62,.68,.47][g.hero];
+    ctx.drawImage(g.hero===2?art.jun:art.classic,x-3,sy-3,w+6,h+6,178-w*scale/2,y-h*scale-4*Math.sin(phase*Math.PI),w*scale,h*scale);
   }
 }
 function boss() {
@@ -477,11 +495,7 @@ function impacts() {
     } else ctx.translate(X+170*t,y-165*t+94*t*t);
     ctx.rotate(t*5);
     if(f.fruit) { ctx.restore(); continue; }
-    if(g.hero===2) {
-      oval(0,0,22,22,"#ff9034");
-      ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.stroke();
-      ctx.stroke(new Path2D("M-22 0H22M0-22V22M-14-16Q-4 0-14 16M14-16Q4 0 14 16"));
-    } else if(g.hero===1) {
+    if(g.hero===1) {
       oval(0,0,17,17,"#edff88");
       ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.stroke();
       for(const x of [-7,7]) for(const y0 of [-6,6]) oval(x,y0,3,3,"#729858");

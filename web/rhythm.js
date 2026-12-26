@@ -1,32 +1,33 @@
 "use strict";
 
-// Eighth-note grids follow each recording's kick, snare and bass accents.
+// Each bar uses eight slots. H and L mark the attack lanes, dots are rests.
+// Lane phrases include pairs and three-hit runs over the drum and bass accents.
 // Rows begin at the indicated bar. The first two bars are a count-in.
 const Rhythm = (() => {
   const duration=64;
   const tracks=[
     {file:"river",title:"River Rush",bpm:150,offset:-.022,bars:40,sections:[
-      [2,["L...L...","L.....H.","L.H.....","L...L.H."]],
-      [8,["L.H.L...","L...L.H.","L.H...H.","L.H.L.H."]],
-      [16,["L..HL...","L.H.L.H.","L...L..L","..H.L.H."]],
-      [24,["L.H.L.H.","L..HL.H.","L.H.L...","L...L.H."]],
-      [33,["L.H.L.H.","L.H..LH.","L..HL.H.","L.H.L.H.","L.HL..H.","L.H.L.H.","L..HL.H."]]
+      [2,["L...L...","L.....H.","H.H.....","L...L.H.","H...L...","L.....H."]],
+      [8,["L.L.L...","H...H.H.","L.H...H.","L.H.L.L.","H.H.L...","L...H.H.","H.L...L.","H.H.L.L."]],
+      [16,["H..LL...","H.H.H.L.","L...H..H","..L.L.H.","H..LH...","L.L.L.H.","H...L..H","..H.L.L."]],
+      [24,["H.H.L.L.","H..LH.H.","L.L.L...","H...H.L.","L.H.H.L.","L..LH.H.","L.H.L...","L...H.H."]],
+      [33,["L.L.L.H.","H.H..LL.","H..LH.L.","L.H.H.H.","L.LH..H.","H.L.L.L.","H..HL.L."]]
     ]},
     {file:"park",title:"Petal Riot",bpm:165,offset:.003,bars:44,sections:[
-      [2,["L.H.L.H.","L..HL..H","L.H.L..H","L..HL.H."]],
-      [8,["L.HHL..H","L..HL.HH","L.H.L.H.","L..HL..H"]],
-      [16,["L..HL..H","L...L..H","L..HL...","L..HL..H"]],
-      [24,["L.H.L.H.","L.H.L.HL","L.H.L.H.","LLH.L.H."]],
-      [32,["L.HL..HL","L.H.L.H.","L..HL.HL","L.H.L.HL"]],
-      [37,["L.HL.LH.","L.H.L.HL","L.HLHLH.","L..HL.HL","L.HHL.H.","LLH.LLHH","L.H.L.H."]]
+      [2,["L.L.H.H.","L..HL..H","H.H.L..L","H..HH.L.","L.L.H.H.","L..HL..L"]],
+      [8,["H.HLH..L","L..LH.HH","L.L.H.L.","H..HL..H","L.LLH..H","L..HH.LL","H.L.H.H.","L..LH..L"]],
+      [16,["H..LH..L","L...H..H","H..LL...","H..HH..L","L..LH..H","L...H..L","L..HH...","L..LH..L"]],
+      [24,["H.H.L.L.","H.L.L.LH","H.L.H.L.","HHL.L.H.","L.L.H.H.","L.H.H.HL","L.H.H.L.","LLH.H.L."]],
+      [32,["H.HL..LH","L.L.H.H.","L..HL.HH","L.L.L.HH"]],
+      [37,["L.LH.HH.","L.L.H.LH","H.LHLLL.","H..HL.LH","L.HHL.H.","LLH.HHLL","H.L.L.H."]]
     ]},
     {file:"night",title:"Neon Overdrive",bpm:180,offset:-.021,bars:48,sections:[
-      [2,["L.H..LH.","L.H.LLH.","L.H..LH.","L.HH.LH."]],
-      [8,["L.H.LLH.","L.H..LHH","L.H..LH.","LLH..LH."]],
-      [16,["L.HH.LH.","L.H.LLH.","LLH..LHH","L.H.LLHH"]],
-      [24,["L.H..LH.","L.H.LLH.","L.H..LH.","L.HL.LH."]],
-      [32,["LHL.LHL.","L.LHL.LH","LHL.L.LH","LHLHL.H."]],
-      [41,["LHL.LHLH","L.LHLHLH","LHLHL.LH","LHL.LHLH","LHLHLHL.","LHLHLHLH","LHLHLHLH"]]
+      [2,["L.H..LH.","L.L.HHL.","H.H..LL.","H.LH.HH.","L.L..HL.","H.L.LHH."]],
+      [8,["L.H.HLL.","H.L..HHH","L.L..HL.","HLH..LL.","H.H.HLL.","L.H..HLH","H.L..HL.","LLH..HH."]],
+      [16,["L.HH.LH.","L.L.HHL.","HLH..HLL","H.H.LLLH","L.HL.HH.","L.L.LHH.","LHH..LHL","H.L.LHHL"]],
+      [24,["H.H..LL.","L.H.HHL.","L.L..HH.","H.LL.HL.","H.L..LH.","H.L.LLH.","L.H..LH.","H.HL.LH."]],
+      [32,["LLH.HHL.","H.LLH.HL","HLH.H.LL","LHLLH.H.","LLH.HLL.","H.LHL.LH","HHL.L.HL","LHHLH.L."]],
+      [41,["LLH.HHLL","H.HLHLLH","HLLLH.HL","LHH.LHHL","LLHHHLL.","HHLLHLHL","HHHLLLHH"]]
     ]}
   ];
   function create(level,seed=0) {

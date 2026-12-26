@@ -61,3 +61,15 @@ test("Four fruit cues preserve one combo break without hiding misses",()=>{
     assert.equal(r.combo,0);
   }
 });
+
+test("Lane phrases include triples in both directions without long repetitive runs",()=>{
+  for(const level of [0,1,2]) {
+    const {notes}=rhythm.create(level);
+    const lanes=notes.map(n=>n.lane?"H":"L").join("");
+    assert.match(lanes,/HHH/);
+    assert.match(lanes,/LLL/);
+    assert.doesNotMatch(lanes,/H{4}|L{4}|(?:HL){4}|(?:LH){4}/);
+    assert.equal(notes.length,[121,180,244][level]);
+    assert.equal(notes.filter(n=>n.boss).length,[28,37,51][level]);
+  }
+});

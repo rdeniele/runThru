@@ -8,9 +8,9 @@ Open [web/index.html](web/index.html) directly or use `npm run dev` with Python 
 
 ## Rhythm battles
 
-Choose a runner and hit the junk food when its center meets the matching ring. Press D or Up for the high lane and J or Down for the low lane. Click or tap the upper or lower half of the game for the corresponding attack. P or Escape pauses. Airi boxes, Mina swings a pickleball paddle and Jun bumps a basketball. All three share the same timing rules.
+Choose a runner and hit the junk food when its center meets the matching ring. Press D or Up for the high lane and J or Down for the low lane. Click or tap the upper or lower half of the game for the corresponding attack. P or Escape pauses. Airi boxes, Mina swings a pickleball paddle and Jun uses a taekwondo side kick and a jumping high kick. All three share the same timing rules.
 
-Each stage has 64 seconds of playable music and a two-second ending. Scoring locks at the final downbeat, and the results appear after the sound fades. The low lane emphasizes bass and kicks, while the high lane follows sharper percussion. The daily run rotates maps and fruit cues. King Bun enters for the final eight bars. Each successful counter removes one HP. The boss result is separate from the final rank.
+Each stage has 64 seconds of playable music and a two-second ending. Scoring locks at the final downbeat, and the results appear after the sound fades. The attacks follow the drum and bass accents. Listen for repeated hits and watch for pairs, triples and lane switches. The daily run rotates maps and fruit cues. King Bun enters for the final eight bars. Each successful counter removes one HP. The boss result is separate from the final rank.
 
 | Route | Song | BPM | Notes | Perfect | Good | Boss counters |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -34,6 +34,6 @@ Import the repository with the root directory set to `.` and the framework prese
 
 ## Artwork
 
-The original Unity project is preserved in [commit 47a0fc1](https://github.com/rdeniele/runThru/tree/47a0fc1). The browser remake uses the original sound effects and new chibi illustrations generated from the original Airi sketches. The runner sheet contains six movement poses and three attack poses per character. The food sheet contains nine icons. Canvas draws the scrolling path, railings, particles, shields and interface. Bangers by Vernon Adams is included with its OFL license.
+The original Unity project is preserved in [commit 47a0fc1](https://github.com/rdeniele/runThru/tree/47a0fc1). The browser remake uses the original sound effects and new chibi illustrations generated from the original Airi sketches. Each runner has a four-frame run cycle, three combat poses and separate win and loss portraits. The food sheet contains nine icons. Canvas draws the scrolling path, railings, particles, shields and interface. Bangers by Vernon Adams is included with its OFL license.
 
 Sunrise Skip plays only in the menus. The four original instrumentals were generated with Sound for Run Thru. The stage audio clocks drive the notes even when muted.
