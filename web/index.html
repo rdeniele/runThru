@@ -7,6 +7,7 @@
 <link rel="icon" href="art/apple.png">
 <link rel="stylesheet" href="style.css">
 <script defer src="scenery.js"></script>
+<script defer src="rhythm.js"></script>
 <script defer src="game.js"></script>
 </head>
 <body>
@@ -29,7 +30,7 @@
   </div>
 </section>
 <main inert>
-<canvas width="1280" height="720" aria-label="Jump over ground hazards, slide below donuts and collect fruit." hidden></canvas>
+<canvas width="1280" height="720" aria-label="Press D to attack high and J to attack low when food reaches a ring." hidden></canvas>
 <section id="home">
 <div class="best"><svg><use href="#cup"/></svg>Best <strong id="best">0</strong></div>
 <div class="hero">
@@ -40,7 +41,7 @@
 <button data-do="book"><svg><use href="#book"/></svg>Journal</button>
 </div>
 </div>
-<div class="hint"><kbd>Space</kbd> Hold to jump higher <i></i> <kbd>↓</kbd> Slide</div>
+<div class="hint"><kbd>D</kbd> High strike <i></i> <kbd>J</kbd> Low strike</div>
 </section>
 <section id="overlay" hidden><article></article></section>
 <nav>

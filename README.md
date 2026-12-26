@@ -6,14 +6,27 @@ A browser remake of my first college game. Airi starts running before class. She
 
 Open [web/index.html](web/index.html) directly or use `npm run dev` with Python installed and visit http://127.0.0.1:5173. The standalone game is the complete web directory. It uses vanilla JavaScript and Canvas 2D. There is no build step.
 
-Choose Start Run to pick a route and a runner. Riverfront is the gentlest start. Blossom Park introduces pairs earlier. Neon Heights starts fastest with more flying enemies. The daily challenge uses Airi and a fixed course that changes at midnight UTC.
+## Rhythm battles
 
-- Tap Space, Up or left-click for a short jump. Hold for a high jump over fries and pairs. Press Down, S or right-click to slide under winged donuts. On touchscreens, tap the left half to slide and the right half to jump. Hold for height.
-- P or Escape pauses. Switching tabs also pauses the game.
-- Airi has extra pickup reach. Mina starts shielded. Jun gets eight seconds of double fruit points instead of five.
-- Three apples restore half a heart. Bananas extend pickup range for four seconds. Strawberries double fruit points. Oranges slow the world for three seconds.
-- Each five consecutive fruits raise the score multiplier, up to 5× before strawberries. Every eight earn a one-hit shield. Missing fruit or taking unshielded damage breaks the streak.
-- Journal entries unlock at 0, 100, 300, 650 and 1,000 cumulative meters. Finish a run or choose End Run to save. Records and progress are local to the current browser and origin.
+Choose a runner and hit the junk food when its center meets the matching ring. Press D or Up for the high lane and J or Down for the low lane. Click or tap the upper or lower half of the game for the corresponding attack. P or Escape pauses. Airi boxes, Mina swings a pickleball paddle and Jun bumps a basketball. All three share the same timing rules.
+
+Each stage has 64 seconds of playable music and a two-second ending. Scoring locks at the final downbeat, and the results appear after the sound fades. The low lane emphasizes bass and kicks, while the high lane follows sharper percussion. The daily run rotates maps and fruit cues. King Bun enters for the final eight bars. Each successful counter removes one HP. The boss result is separate from the final rank.
+
+| Route | Song | BPM | Notes | Perfect | Good | Boss counters |
+| --- | --- | --- | --- | --- | --- | --- |
+| Riverfront | River Rush | 150 | 121 | ±75 ms | ±155 ms | 17 of 28 |
+| Blossom Park | Petal Riot | 165 | 180 | ±57 ms | ±126 ms | 27 of 37 |
+| Neon Heights | Neon Overdrive | 180 | 244 | ±43 ms | ±94 ms | 42 of 51 |
+
+Each fighter has a distinct impact sound. A Perfect adds a bright accent. A miss or extra strike plays a descending cue and lowers the backing track until your next Good or Perfect hit. The beat keeps moving during the volume change.
+
+Four green-ringed fruit notes per song grant a combo shield. Hit them with the same high and low controls. A shield absorbs one combo break, cannot stack and never removes the scoring penalty.
+
+A Perfect earns full credit, a Good earns 60%, and a missed note earns zero. Each extra strike subtracts 40% of one note. A wrong lane counts as an extra strike and the intended note remains available until its window closes. Misses and extra strikes reset an unprotected combo.
+
+The final rank is Lose below 50,000, Good from 50,000, Great from 70,000, Excellent from 90,000, and Perfect at exactly 100,000. Only a flawless run earns Perfect. Each completed song adds up to 250 m of journal progress based on the score. Progress and records stay in this browser.
+
+Run `npm test` to check the charts, timing and scoring.
 
 ## Deploy to Vercel
 
@@ -21,6 +34,6 @@ Import the repository with the root directory set to `.` and the framework prese
 
 ## Artwork
 
-The original Unity project is preserved in [commit 47a0fc1](https://github.com/rdeniele/runThru/tree/47a0fc1). The browser remake uses the original sound effects and new chibi illustrations generated from the original Airi sketches. The runner sheet contains six poses per character. The food sheet contains nine icons. Canvas draws the scrolling path, railings, particles, shields and interface. Bangers by Vernon Adams is included with its OFL license.
+The original Unity project is preserved in [commit 47a0fc1](https://github.com/rdeniele/runThru/tree/47a0fc1). The browser remake uses the original sound effects and new chibi illustrations generated from the original Airi sketches. The runner sheet contains six movement poses and three attack poses per character. The food sheet contains nine icons. Canvas draws the scrolling path, railings, particles, shields and interface. Bangers by Vernon Adams is included with its OFL license.
 
-Sunrise Skip is the original 150 BPM instrumental theme generated with Sound for Run Thru. It starts after interaction, loops during play and follows the speaker toggle.
+Sunrise Skip plays only in the menus. The four original instrumentals were generated with Sound for Run Thru. The stage audio clocks drive the notes even when muted.

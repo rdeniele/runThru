@@ -126,3 +126,4 @@ article{border:3px solid var(--ink);box-shadow:0 7px var(--ink)}
 .warmup button{margin:1em auto}
 @media(prefers-reduced-motion:reduce){.airi,.spark,.love,.dash{animation:none}.airi{transform:translateX(-50%);background-position:-.43em -.19em}}
 
+.instructions{font-size:clamp(11px,2.2vh,21px);white-space:pre-wrap} .best{font-variant-numeric:tabular-nums}

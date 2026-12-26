@@ -2,6 +2,7 @@
   "name": "run-thru",
   "private": true,
   "scripts": {
+    "test": "node --test tests/rhythm.test.cjs",
     "dev": "python -m http.server 5173 --bind 127.0.0.1 --directory web"
   }
 }
