@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
 const art = {}, sounds = {};
-for (const name of ["classic","attacks","snacks","menu","jun","defeat","victory"]) {
+for (const name of ["classic","attacks","snacks","menu","defeat","victory"]) {
   art[name] = new Image();
   art[name].src = "art/"+name+".png";
 }
@@ -166,7 +166,7 @@ const team = [["Airi","Boxing"],["Mina","Pickleball"],["Jun","Taekwondo"]];
 const frames = [
   [[30,18,213,295],[289,18,208,308],[544,20,212,297],[799,19,209,307],[1054,15,204,250],[1300,24,208,289]],
   [[44,371,203,268],[306,370,184,281],[560,374,194,267],[817,370,186,281],[1072,365,183,225],[1325,379,185,259]],
-  [[90,22,292,388],[562,20,233,408],[958,22,296,388],[1432,19,237,409]]
+  [[42,680,292,388],[422,680,233,408],[802,680,296,388],[1182,680,237,409]]
 ];
 const sprites = {
   burger:[59,102,326,306], fries:[474,57,303,352], donut:[832,119,389,289],
@@ -221,9 +221,9 @@ function finish() {
   resultPortrait(g.hero,title==="Lose");
 }
 function resultPortrait(id,lost) {
-  const sheet=lost ? (id===2 ? art.jun : art.defeat) : art.victory;
+  const sheet=lost ? art.defeat : art.victory;
   const third=sheet.width/3;
-  const [x,y,w,h]=lost && id===2 ? [1390,450,330,437] : [id*third,0,third,sheet.height];
+  const [x,y,w,h]=[id*third,0,third,sheet.height];
   const portrait=document.createElement("canvas");
   portrait.width=w;
   portrait.height=h;
@@ -368,7 +368,7 @@ function sprite(kind,x,y,h) {
 const attacks=[
   [[72,22,266,381],[464,22,300,381],[875,17,304,379]],
   [[78,448,268,350],[471,448,330,351],[883,442,315,368]],
-  [[105,465,240,407],[510,475,308,397],[967,450,292,352]]
+  [[65,840,240,407],[475,840,308,397],[885,840,292,352]]
 ];
 function shieldAura(x,y) {
   const pulse=g.shieldPulse;
@@ -408,7 +408,7 @@ function fighter() {
     const height=g.hero===2 && age<.155 && a.lane ? 174 : 195;
     const size=height*w/h;
     const x=age<.155 ? X-size-12 : 201-size/2;
-    ctx.drawImage(g.hero===2?art.jun:art.attacks,sx,sy,w,h,x,y-height,size,height);
+    ctx.drawImage(art.attacks,sx,sy,w,h,x,y-height,size,height);
     if(age<.155){
       ctx.save();
       ctx.translate(X,lanes[a.lane]);
@@ -421,7 +421,7 @@ function fighter() {
     const phase=g.time/g.chart.beat*4;
     const [x,sy,w,h]=frames[g.hero][Math.floor(phase)%4];
     const scale=[.62,.68,.47][g.hero];
-    ctx.drawImage(g.hero===2?art.jun:art.classic,x-3,sy-3,w+6,h+6,178-w*scale/2,y-h*scale-4*Math.sin(phase*Math.PI),w*scale,h*scale);
+    ctx.drawImage(art.classic,x-3,sy-3,w+6,h+6,178-w*scale/2,y-h*scale-4*Math.sin(phase*Math.PI),w*scale,h*scale);
   }
 }
 function boss() {
