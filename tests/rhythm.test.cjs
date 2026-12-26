@@ -65,11 +65,64 @@ test("Four fruit cues preserve one combo break without hiding misses",()=>{
 test("Lane phrases include triples in both directions without long repetitive runs",()=>{
   for(const level of [0,1,2]) {
     const {notes}=rhythm.create(level);
-    const lanes=notes.map(n=>n.lane?"H":"L").join("");
+    const lanes=notes.filter(n=>!n.cross).map(n=>n.lane?"H":"L").join("");
     assert.match(lanes,/HHH/);
     assert.match(lanes,/LLL/);
     assert.doesNotMatch(lanes,/H{4}|L{4}|(?:HL){4}|(?:LH){4}/);
-    assert.equal(notes.length,[121,180,244][level]);
-    assert.equal(notes.filter(n=>n.boss).length,[28,37,51][level]);
+    assert.equal(notes.length,[108,168,240][level]);
+    assert.equal(notes.filter(n=>n.boss).length,[24,33,50][level]);
+  }
+});
+
+test("Miss feedback receives the food and shield status exactly once, including on input",()=>{
+  const r=rhythm.create(0);
+  const [first,second,third]=r.notes;
+  const events=[];
+  const report=(note,saved)=>events.push([note,saved]);
+  r.shield=true;
+  rhythm.expire(r,first.at+r.window+.001,report);
+  rhythm.strike(r,third.at,third.lane,report);
+  rhythm.expire(r,third.at,report);
+  assert.deepEqual(events,[[first,true],[second,false]]);
+});
+
+test("Holds leave space for taps and fruit, including on daily routes",()=>{
+  for(const level of [0,1,2]) for(const seed of [0,1,2]){
+    const r=rhythm.create(level,seed);
+    assert.deepEqual(r.notes.filter(n=>n.end).map(n=>n.beats),[2,6,2,2,6]);
+    assert.equal(r.notes.filter(n=>n.fruit).length,4);
+    for(const [i,n] of r.notes.entries()) if(n.end){
+      const next=r.notes.slice(i+1).find(t=>!t.cross);
+      assert.ok(!n.fruit && next.at-n.end>=r.beat/2-.001);
+      for(const tap of r.notes.slice(i+1).filter(t=>t.at<n.end))
+        assert.ok(tap.cross && tap.lane!==n.lane && !tap.fruit && !tap.end);
+    }
+  }
+});
+
+test("Holds score only at the tail and breaking early consumes a shield once",()=>{
+  for(const early of [true,false]){
+    const r=rhythm.create(2);
+    const n=r.notes.find(n=>n.end && n.boss);
+    rhythm.expire(r,n.at);
+    r.shield=true;
+    const misses=r.miss;
+    rhythm.strike(r,n.at,n.lane);
+    assert.equal(r.hold,n);
+    assert.equal(r.perfect,0);
+    for(const tap of r.notes.filter(t=>t.at>n.at && t.at<n.end)){
+      rhythm.strike(r,tap.at,tap.lane);
+      assert.equal(r.hold,n);
+    }
+    const hits=r.perfect, hp=r.hp;
+    const time=n.end-(early ? .2 : 0);
+    if(early) rhythm.release(r,time);
+    rhythm.expire(r,n.end);
+    rhythm.release(r,n.end);
+    assert.equal(r.hold,null);
+    assert.equal(r.miss,misses+Number(early));
+    assert.equal(r.blocked,Number(early));
+    assert.equal(r.perfect,hits+Number(!early));
+    assert.equal(r.hp,hp-Number(!early));
   }
 });

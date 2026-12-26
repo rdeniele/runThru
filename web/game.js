@@ -2,9 +2,10 @@
 const $ = selector => document.querySelector(selector);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
 const art = {}, sounds = {};
-for (const name of ["classic","attacks","snacks","menu","defeat","victory"]) {
+const sheets={classic:"runners-v2",attacks:"strikes-v2",defeat:"defeat-v2"};
+for (const name of [...Object.keys(sheets),"snacks","menu","victory","reactions","shadow"]) {
   art[name] = new Image();
-  art[name].src = "art/"+name+".png";
+  art[name].src = "art/"+(sheets[name]||name)+".png";
 }
 for (const name of ["Collect"]) {
   sounds[name] = new Audio("art/"+name+".wav");
@@ -116,7 +117,7 @@ let musicEnabled = false;
 function syncMusic() {
   music.muted=profile.muted;
   music.loop=state!=="play" && state!=="pause";
-  if(!musicEnabled || document.hidden || ["pause","over","loading"].includes(state)) {
+  if(!musicEnabled || document.hidden || ["pause","over","loading"].includes(state) || (state==="play" && g.regrab)) {
     music.pause();
     return;
   }
@@ -176,8 +177,8 @@ const sprites = {
 let route=0, hero=0;
 const touch = matchMedia("(pointer: coarse)").matches;
 function guide() {
-  return touch ? "Tap the upper or lower half when food reaches its ring." :
-    "D / ↑  High strike     ·     J / ↓  Low strike     ·     Hit on the ring";
+  return (touch ? "Tap the top or bottom half." : "D / ↑ High · J / ↓ Low")+
+    " · Hold the trail and tap the other lane.";
 }
 function setup() {
   show("setup");
@@ -190,6 +191,7 @@ function setup() {
 }
 function pause() {
   if(state!=="play") return;
+  g.regrab=!!g.chart.hold;
   show("pause");
   panel(maps[g.map][0]+" · "+maps[g.map][1],"Time out",
     guide()+"<br>Fruit saves one combo break. Score 50,000 to win.<br>Perfect ±"+Math.round(g.chart.perfectWindow*1000)+" ms · Good ±"+Math.round(g.chart.window*1000)+" ms",
@@ -287,7 +289,7 @@ function start(daily=false,date=dailyDate()) {
   const map = daily ? Math.floor(Date.parse(date)/86400000)%3 : route;
   const seed=daily ? Number(date.replaceAll("-","")) : 0;
   g={daily,date,map,hero:daily?0:hero,chart:Rhythm.create(map,seed),
-     time:0,distance:0,fx:[],attack:null,feedback:null,
+     time:0,distance:0,fx:[],attack:null,moves:[0,0],feedback:null,
      recovering:false,fadeFrom:stageVolume,fadeStart:0};
   music.currentTime=0;
   show("play");
@@ -297,20 +299,59 @@ const X=330, lanes=[478,250], colors=["#ff7858","#35a9bf"];
 function effect(msg,color) {
   g.feedback={msg,color,time:g.time};
 }
-function strike(lane) {
+function missedFood(note,shielded) {
+  if(!shielded && !note.fruit) g.bite={note,time:g.time};
+}
+function nextAttack(lane,time) {
+  return {lane,time,move:g.moves[lane]++%3};
+}
+function finishHold(t) {
+  const r=g.chart, blocked=r.blocked;
+  const n=Rhythm.release(r,t,missedFood);
+  if(n.grade==="miss") {
+    setRecovery(true,r.blocked>blocked);
+    effect(r.blocked>blocked?"Shield save!":"Too short!","#ff8b87");
+  } else {
+    hitSound(n);
+    effect(n.grade==="perfect"?"Perfect!":"Good!",gold);
+    g.fx.push({...n,time:t});
+    g.attack=nextAttack(n.lane,t);
+  }
+}
+function releaseInput(input) {
+  if(state!=="play" || g.regrab || !g.chart.hold || input!==g.input) return;
+  finishHold(g.time=music.currentTime);
+}
+function strike(lane,input) {
   if(state!=="play" || music.seeking || music.ended) return;
   const t=g.time=music.currentTime;
+  if(g.regrab) {
+    if(lane===g.chart.hold.lane) {
+      g.input=input;
+      g.regrab=false;
+      syncMusic();
+    }
+    return;
+  }
+  if(g.chart.hold && t>=g.chart.hold.end) finishHold(t);
   if(t<.9 || t>=Rhythm.duration) return;
   const {blocked,miss}=g.chart;
-  const n=Rhythm.strike(g.chart,t,lane);
+  const n=Rhythm.strike(g.chart,t,lane,missedFood);
   if(!n || g.chart.miss>miss) setRecovery(true,g.chart.blocked>blocked);
-  g.attack={lane,time:t};
+  g.attack=n?.fruit || n?.end ? null : nextAttack(lane,t);
   if(!n) { effect(g.chart.blocked>blocked?"Shield save!":"Extra!","#ff968a"); return; }
   const perfect=n.grade==="perfect";
   setRecovery(false);
   hitSound(n);
+  if(n.end) {
+    g.input=input;
+    g.tick=0;
+    g.feedback=null;
+    return;
+  }
   effect(perfect?"Perfect!":t<n.at?"Early · Good":"Late · Good",perfect?"#ffeb7b":"#adfbea");
   if(n.fruit) {
+    g.bite={note:n,time:t};
     effect("Shield!",mint);
     shieldCue(true);
   }
@@ -397,18 +438,114 @@ function shieldAura(x,y) {
   }
   ctx.restore();
 }
+function taste(bite,age) {
+  const {fruit,kind,lane}=bite.note;
+  const t=age/.32, still=reducedMotion.matches;
+  const bounce=still?0:Math.sin(Math.PI*t);
+  const x=178+(fruit?7:-14)*bounce;
+  const y=558-(fruit?18:4)*bounce;
+  const size=196+(fruit?8:-8)*bounce;
+  const glow=ctx.createRadialGradient(x,y-100,32,x,y-100,116);
+  glow.addColorStop(0,fruit?"#39ffb8bb":"#ff4038aa");
+  glow.addColorStop(1,"transparent");
+  oval(x,y-100,116,116,glow);
+  ctx.drawImage(art.reactions,g.hero*512,fruit?512:0,512,512,x-size/2,y-size,size,size);
+  if(!still && age<.13) {
+    const p=age/.13, h=48*(1-p);
+    sprite(kind,X-108*p,lanes[lane]*(1-p)+(y-116)*p+h/2,h);
+  }
+}
+// Each row pairs a preparation with its strike, then a second preparation and strike.
+// Keep feet on one baseline while the glove, paddle or foot reaches the ring.
+const shadowRows=[[10,350,.56],[375,328,.59],[713,365,.54]];
+const shadowOrigins=[[94,132,96,132],[89,113,94,125],[100,148,90,146]];
+function shadowPose(pose,feet,dx=0,lane) {
+  const [top,height,scale]=shadowRows[g.hero];
+  if(pose===3 && lane!==undefined && g.hero!==0 && !reducedMotion.matches) {
+    const tipX=dx+(g.hero===1?293:299), tipY=feet-(g.hero===1?163:124);
+    ctx.save();
+    ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(X-8,lanes[lane]+9);
+    ctx.quadraticCurveTo(X+12,tipY+24,tipX,tipY);
+    ctx.strokeStyle=g.hero===1?"#477af0bb":"#11b99ebb";
+    ctx.lineWidth=12;
+    ctx.stroke();
+    ctx.strokeStyle="#fff8df";
+    ctx.lineWidth=4;
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.drawImage(art.shadow,pose*362,top,362,height,
+    shadowOrigins[g.hero][pose]+dx,feet-height*scale,362*scale,height*scale);
+}
+function drawAttack(a,age,feet) {
+  if(a.move) {
+    const extended=age<.14;
+    const pull=reducedMotion.matches?0:Math.min(1,age/.14)**3*16;
+    shadowPose((a.move-1)*2+Number(extended),feet,extended?-pull:0,a.lane);
+    return;
+  }
+  const [sx,sy,w,h]=attacks[g.hero][age<.155?1+a.lane:0];
+  const height=g.hero===2 && age<.155 && a.lane ? 174 : 195;
+  const size=height*w/h;
+  ctx.drawImage(art.attacks,sx,sy,w,h,age<.155?X-size-12:201-size/2,feet-height,size,height);
+}
+function barrage(n) {
+  const phase=Math.max(0,g.time-n.at)*2/g.chart.beat;
+  const pulse=reducedMotion.matches?0:phase%1;
+  const y=lanes[n.lane], superHold=n.beats>2;
+  const tint=["#ff575e","#549aff","#16cdb8"][g.hero];
+  const feet=y+(n.lane?100:80);
+  ctx.save();
+  shieldAura(219,y);
+  for(let i=reducedMotion.matches?0:superHold?3:2;i>=0;i--) {
+    const sample=phase-i*.18;
+    if(sample<0 && i) continue;
+    const step=sample%1;
+    const pose=(2*Math.floor(sample)+1+Number(step>.53))%4;
+    const recoil=reducedMotion.matches?0:Math.sin(step*Math.PI)*10;
+    ctx.globalAlpha=i ? .32-i*.065 : 1;
+    shadowPose(pose,feet,-i*24-recoil,i ? undefined : n.lane);
+  }
+  // A second strike leaves the sustained attack visible on its original lane.
+  if(g.attack && g.attack.lane!==n.lane && g.time-g.attack.time<.15) {
+    const lane=g.attack.lane;
+    ctx.globalAlpha=.8;
+    drawAttack(g.attack,g.time-g.attack.time,lanes[lane]+(lane?100:80));
+    ctx.globalAlpha=1;
+  }
+  ctx.translate(X,y);
+  ctx.strokeStyle=superHold?gold:tint;
+  ctx.lineCap="round";
+  for(let i=0;i<3;i++) {
+    ctx.lineWidth=7-i;
+    ctx.beginPath();
+    ctx.arc(-35,0,50+i*11+pulse*16,-1.25+i*.28,1.25-i*.28);
+    ctx.stroke();
+  }
+  ctx.rotate(pulse*.55);
+  for(let i=0;i<8;i++) {
+    ctx.rotate(Math.PI/4);
+    oval(48+pulse*27,0,13,4,i%2?tint:gold);
+  }
+  ctx.restore();
+}
 function fighter() {
   const a=g.attack, age=a?g.time-a.time:10;
   const lift=a?.lane ? Math.max(0,1-Math.max(0,age-.13)/.16) : 0;
   const y=558-lift*208;
   oval(194,560,66,9,"#70203144");
+  if(g.chart.hold) return barrage(g.chart.hold);
+  const bite=g.bite;
+  if(bite && g.time-bite.time<.32 && (!a || a.time<bite.time)) {
+    shieldAura(182,462);
+    taste(bite,g.time-bite.time);
+    return;
+  }
   shieldAura(age<.155?237:182,y-96);
   if(age<.24) {
-    const [sx,sy,w,h]=attacks[g.hero][age<.155?1+a.lane:0];
-    const height=g.hero===2 && age<.155 && a.lane ? 174 : 195;
-    const size=height*w/h;
-    const x=age<.155 ? X-size-12 : 201-size/2;
-    ctx.drawImage(art.attacks,sx,sy,w,h,x,y-height,size,height);
+    drawAttack(a,age,y);
     if(age<.155){
       ctx.save();
       ctx.translate(X,lanes[a.lane]);
@@ -465,9 +602,19 @@ function notes() {
   for(const n of g.chart.notes) {
     const remaining=n.at-g.time;
     if(remaining>travel*1.3) break;
-    if(n.grade || (n.boss && remaining>travel)) continue;
-    const x=X+remaining*760/travel;
+    const active=g.chart.hold===n;
+    if((n.grade && !active) || (n.boss && remaining>travel)) continue;
+    const x=active?X:X+remaining*760/travel;
     const y=lanes[n.lane];
+    if(n.end) {
+      const length=Math.max(0,(n.end-g.time)*760/travel+X-x);
+      const color=n.beats>2?gold:colors[n.lane];
+      box(x,y-16,length+14,32,ink,16);
+      box(x,y-12,length+10,24,color,12);
+      for(let dx=length;dx>25;dx-=760*g.chart.beat/travel)
+        oval(x+dx,y,6,6,"#fff8df");
+      if(!active) text(n.beats>2?"Super hold":"Hold",x,y-46,24,color);
+    }
     if(n.fruit) {
       oval(x,y,41,41,"#16765d");
       text("Shield",x,y-48,22,mint);
@@ -513,7 +660,14 @@ function hud() {
   }
   text(r.combo+" combo",640,73,46);
   text(maps[g.map][0]+" · "+maps[g.map][1],640,113,25,gold);
-  if(g.feedback && g.time-g.feedback.time<.42)
+  if(r.hold) {
+    const n=r.hold;
+    const label=["Shadow boxing","Shadow swing","Shadow kick"][g.hero];
+    const left=Math.ceil((n.end-g.time)/r.beat);
+    text(g.regrab?"Hold "+(n.lane?"high":"low")+" to resume":label+" · "+left,465,374,41,gold);
+    if(!g.regrab && g.feedback && g.time-g.feedback.time<.32)
+      text(g.feedback.msg,121,370,32,g.feedback.color);
+  } else if(g.feedback && g.time-g.feedback.time<.42)
     text(g.feedback.msg,327,370-36*(g.time-g.feedback.time),43,g.feedback.color);
   if(g.time<1.7) text("Get ready!",657,372,65,gold);
   if(g.time>r.bossStart-1.2 && g.time<r.bossStart+.35) text("Boss incoming!",654,370,55,gold);
@@ -533,11 +687,20 @@ function draw() {
 }
 // The song is the clock, even when muted. A slow frame never shifts future notes.
 function frame() {
-  if(state==="play" && !music.seeking) {
+  if(state==="play" && !music.seeking && !g.regrab) {
     g.time=music.currentTime;
     g.distance=g.time*[360,440,520][g.map];
+    const hold=g.chart.hold;
+    if(hold && g.time>=hold.end) finishHold(g.time);
+    else if(hold) {
+      const tick=Math.floor((g.time-hold.at)*2/g.chart.beat);
+      if(tick>g.tick) {
+        g.tick=tick;
+        if(audio && !profile.muted) transient([260,580,340][g.hero],80,.22,.09);
+      }
+    }
     const blocked=g.chart.blocked;
-    if(Rhythm.expire(g.chart,g.time)) {
+    if(Rhythm.expire(g.chart,g.time,missedFood)) {
       setRecovery(true,g.chart.blocked>blocked);
       effect(g.chart.blocked>blocked?"Shield save!":"Miss!","#ff8b87");
     }
@@ -581,8 +744,11 @@ document.addEventListener("click",event=>{
 canvas.addEventListener("pointerdown",e=>{
   if(state!=="play" || e.button!==0) return;
   const rect=canvas.getBoundingClientRect();
-  strike(Number(e.clientY<rect.top+rect.height/2));
+  canvas.setPointerCapture(e.pointerId);
+  strike(Number(e.clientY<rect.top+rect.height/2),e.pointerId);
 });
+canvas.addEventListener("lostpointercapture",e=>releaseInput(e.pointerId));
+document.addEventListener("keyup",e=>releaseInput(e.code));
 document.addEventListener("keydown",e=>{
   if(state==="loading" || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
   if(e.code==="Escape" || e.code==="KeyP") {
@@ -594,7 +760,7 @@ document.addEventListener("keydown",e=>{
   if(state==="play"){
     if(["KeyD","ArrowUp","KeyJ","ArrowDown"].includes(e.code)) {
       e.preventDefault();
-      strike(Number(["KeyD","ArrowUp"].includes(e.code)));
+      strike(Number(["KeyD","ArrowUp"].includes(e.code)),e.code);
     }
     return;
   }

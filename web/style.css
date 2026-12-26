@@ -55,7 +55,7 @@ article.setup{width:min(94%,850px,125vh);padding:2.8vh 3vw}
 .choices button[aria-pressed=true]{border-color:#bd3d3e;box-shadow:0 0 0 2px var(--gold);color:#bd3d3e}
 .choices button[aria-pressed=true]:after{content:"✓";background:var(--gold);color:var(--ink);position:absolute;top:.35em;right:.35em;border-radius:50%;font:bold 14px/22px system-ui;width:22px;text-shadow:none}
 .team button{height:24vh;background:#fffaf1}
-.team b{height:14vh;aspect-ratio:.87;background:url(art/classic.png) no-repeat;background-size:588% auto}
+.team b{height:14vh;aspect-ratio:.87;background:url(art/runners-v2.png) no-repeat;background-size:588% auto}
 .choices span,.guide span{font:600 clamp(11px,1.8vh,16px) system-ui;letter-spacing:0;color:var(--milk)}
 .guide{grid-template-columns:repeat(4,1fr);gap:.5em}
 .guide span{display:flex;align-items:center;justify-content:center;gap:.4em}
@@ -120,7 +120,7 @@ article{border:3px solid var(--ink);box-shadow:0 7px var(--ink)}
 .warmup{width:min(78vw,64vh,445px);text-align:center;font-size:min(5vw,4vh,28px)}
 .sprint{position:relative;height:7.6em;width:100%;margin:auto}
 .sprint:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:.14em;border-radius:50%;background:var(--ink)}
-.airi{position:absolute;bottom:0;left:50%;height:7.12em;width:5.35em;background:url(art/classic.png) no-repeat;background-size:35.33em auto;animation:stride .38s steps(1,end) infinite}
+.airi{position:absolute;bottom:0;left:50%;height:7.12em;width:5.35em;background:url(art/runners-v2.png) no-repeat;background-size:35.33em auto;animation:stride .38s steps(1,end) infinite}
 @keyframes stride{
 0%{background-position:-.43em -.19em;transform:translate(-51%,-.26em)}
 25%{background-position:-6.36em -.19em;transform:translate(-52%,0)}

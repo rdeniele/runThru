@@ -10,13 +10,15 @@ Open [web/index.html](web/index.html) directly or use `npm run dev` with Python 
 
 Choose a runner and hit the junk food when its center meets the matching ring. Press D or Up for the high lane and J or Down for the low lane. Click or tap the upper or lower half of the game for the corresponding attack. P or Escape pauses. Airi boxes, Mina swings a pickleball paddle and Jun uses a taekwondo side kick and a jumping high kick. All three share the same timing rules.
 
+Keep the same key or pointer down for a two-beat Hold or a six-beat Super Hold. The runner attacks automatically until the trail ends. Tap the opposite lane with another key or finger while keeping the first one down. These taps score independently. Each hold scores once based on the opening hit. Releasing early counts as a miss. After pausing mid-hold, press the same lane to resume the flurry.
+
 Each stage has 64 seconds of playable music and a two-second ending. Scoring locks at the final downbeat, and the results appear after the sound fades. The attacks follow the drum and bass accents. Listen for repeated hits and watch for pairs, triples and lane switches. The daily run rotates maps and fruit cues. King Bun enters for the final eight bars. Each successful counter removes one HP. The boss result is separate from the final rank.
 
 | Route | Song | BPM | Notes | Perfect | Good | Boss counters |
 | --- | --- | --- | --- | --- | --- | --- |
-| Riverfront | River Rush | 150 | 121 | ±75 ms | ±155 ms | 17 of 28 |
-| Blossom Park | Petal Riot | 165 | 180 | ±57 ms | ±126 ms | 27 of 37 |
-| Neon Heights | Neon Overdrive | 180 | 244 | ±43 ms | ±94 ms | 42 of 51 |
+| Riverfront | River Rush | 150 | 108 | ±75 ms | ±155 ms | 15 of 24 |
+| Blossom Park | Petal Riot | 165 | 168 | ±57 ms | ±126 ms | 24 of 33 |
+| Neon Heights | Neon Overdrive | 180 | 240 | ±43 ms | ±94 ms | 41 of 50 |
 
 Each fighter has a distinct impact sound. A Perfect adds a bright accent. A miss or extra strike plays a descending cue and lowers the backing track until your next Good or Perfect hit. The beat keeps moving during the volume change.
 

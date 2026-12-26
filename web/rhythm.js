@@ -27,28 +27,44 @@ const Rhythm = (() => {
       [16,["L.HH.LH.","L.L.HHL.","HLH..HLL","H.H.LLLH","L.HL.HH.","L.L.LHH.","LHH..LHL","H.L.LHHL"]],
       [24,["H.H..LL.","L.H.HHL.","L.L..HH.","H.LL.HL.","H.L..LH.","H.L.LLH.","L.H..LH.","H.HL.LH."]],
       [32,["LLH.HHL.","H.LLH.HL","HLH.H.LL","LHLLH.H.","LLH.HLL.","H.LHL.LH","HHL.L.HL","LHHLH.L."]],
-      [41,["LLH.HHLL","H.HLHLLH","HLLLH.HL","LHH.LHHL","LLHHHLL.","HHLLHLHL","HHHLLLHH"]]
+      [41,["LLH.HHLL","H.HLHLLH","LLLLH.HL","LHH.LHHL","LLHHHLL.","HHLLHLHL","HHHLLLHH"]]
     ]}
   ];
   function create(level,seed=0) {
     const track=tracks[level], beat=60/track.bpm;
     const bossBar=track.bars-8;
     const notes=[];
+    // Keep selected accents from the original drum pattern on the free lane.
+    const holds=new Map([[4,2],[11,6],[20,2],[29,2],[bossBar+3,6]]);
+    let tail=-1, heldLane;
     for(let bar=2;bar<track.bars;bar++){
       if(bar===bossBar) continue;
       const [first,patterns]=track.sections.filter(([start])=>start<=bar).at(-1);
       const pattern=patterns[(bar-first)%patterns.length];
       for(let i=0;i<8;i++){
+        const slot=bar*8+i;
         if(pattern[i]===".") continue;
-        const lane=Number(pattern[i]==="H");
+        const cross=slot<=tail;
+        const gap=tail-slot;
+        if(cross && (gap<2 || gap%[4,2,1][level]!==0)) continue;
+        const lane=cross ? 1-heldLane : Number(pattern[i]==="H");
         const kind=lane?"donut":(bar+i+seed)%3?"burger":"fries";
-        notes.push({at:(bar*8+i)*beat/2+track.offset,lane,kind,boss:bar>bossBar});
+        const at=slot*beat/2+track.offset;
+        const note={at,lane,kind,boss:bar>bossBar};
+        if(cross) note.cross=true;
+        if(i===0 && holds.has(bar)) {
+          note.beats=holds.get(bar);
+          note.end=at+note.beats*beat;
+          tail=slot+note.beats*2;
+          heldLane=lane;
+        }
+        notes.push(note);
       }
     }
     // Four fruit cues replace regular notes without adding off-beat inputs.
     ["apple","banana","berry","orange"].forEach((kind,i)=>{
       const target=[10,23,36,48][i]+seed%3*.4;
-      const fruit=notes.find(n=>n.at>=target && !n.boss);
+      const fruit=notes.find(n=>n.at>=target && !n.boss && !n.end && !n.cross);
       fruit.kind=kind;
       fruit.fruit=true;
     });
@@ -61,20 +77,35 @@ const Rhythm = (() => {
     if(r.shield) { r.shield=false; r.blocked++; }
     else r.combo=0;
   }
-  function expire(r,time) {
+  function release(r,time,onMiss) {
+    const n=r.hold;
+    if(!n) return;
+    r.hold=null;
+    if(time>=n.end-.055) award(r,n);
+    else {
+      n.grade="miss";
+      r.miss++;
+      onMiss?.(n,r.shield);
+      breakCombo(r);
+    }
+    return n;
+  }
+  function expire(r,time,onMiss) {
+    if(r.hold && time>=r.hold.end) release(r,time);
     let missed=false;
     for(const n of r.notes) {
       if(n.at>=time-r.window) break;
       if(n.grade) continue;
       n.grade="miss";
       r.miss++;
+      onMiss?.(n,r.shield);
       breakCombo(r);
       missed=true;
     }
     return missed;
   }
-  function strike(r,time,lane) {
-    expire(r,time);
+  function strike(r,time,lane,onMiss) {
+    expire(r,time,onMiss);
     let best=null, delta=Infinity;
     for(const n of r.notes) {
       if(n.at>time+r.window) break;
@@ -88,11 +119,15 @@ const Rhythm = (() => {
       return null;
     }
     best.grade=delta<=r.perfectWindow?"perfect":"good";
+    if(best.end) r.hold=best;
+    else award(r,best);
+    return best;
+  }
+  function award(r,best) {
     r[best.grade]++;
     r.max=Math.max(++r.combo,r.max);
     if(best.fruit) { r.shield=true; r.fruit++; }
     if(best.boss) r.hp=Math.max(0,r.hp-1);
-    return best;
   }
   function score(r) {
     const value=(r.perfect+.6*r.good-.4*r.extra)/r.notes.length;
@@ -105,7 +140,7 @@ const Rhythm = (() => {
     if(value<100000) return "Excellent";
     return "Perfect";
   }
-  return {duration,tracks,create,expire,strike,score,rank};
+  return {duration,tracks,create,expire,strike,release,score,rank};
 })();
 
 if(typeof module!=="undefined") module.exports=Rhythm;
