@@ -15,8 +15,12 @@ Choose Start Run to pick a route and a runner. Riverfront is the gentlest start.
 - Each five consecutive fruits raise the score multiplier, up to 5× before strawberries. Every eight earn a one-hit shield. Missing fruit or taking unshielded damage breaks the streak.
 - Journal entries unlock at 0, 100, 300, 650 and 1,000 cumulative meters. Finish a run or choose End Run to save. Records and progress are local to the current browser and origin.
 
+## Deploy to Vercel
+
+Import the repository with the root directory set to `.` and the framework preset set to Other. Leave build and output overrides off. The root `vercel.json` skips installation and building and publishes only `web/`. The local Python server is for development.
+
 ## Artwork
 
-The Unity original remains at the repository root. The browser remake uses the original sound effects and new chibi illustrations generated from the original Airi sketches. The runner sheet contains six poses per character. The food sheet contains nine icons. Canvas draws the scrolling path, railings, particles, shields and interface. Bangers by Vernon Adams is included with its OFL license.
+The original Unity project is preserved in [commit 47a0fc1](https://github.com/rdeniele/runThru/tree/47a0fc1). The browser remake uses the original sound effects and new chibi illustrations generated from the original Airi sketches. The runner sheet contains six poses per character. The food sheet contains nine icons. Canvas draws the scrolling path, railings, particles, shields and interface. Bangers by Vernon Adams is included with its OFL license.
 
 Sunrise Skip is the original 150 BPM instrumental theme generated with Sound for Run Thru. It starts after interaction, loops during play and follows the speaker toggle.
