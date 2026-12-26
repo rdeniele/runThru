@@ -18,3 +18,5 @@ Choose Start Run to pick a route and a runner. Riverfront is the gentlest start.
 ## Artwork
 
 The Unity original remains at the repository root. The browser remake uses the original sound effects and new chibi illustrations generated from the original Airi sketches. The runner sheet contains six poses per character. The food sheet contains nine icons. Canvas draws the scrolling path, railings, particles, shields and interface. Bangers by Vernon Adams is included with its OFL license.
+
+Sunrise Skip is the original 150 BPM instrumental theme generated with Sound for Run Thru. It starts after interaction, loops during play and follows the speaker toggle.

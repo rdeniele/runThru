@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
 const art = {}, sounds = {};
-for (const name of ["classic","slide","routes","snacks","menu"]) {
+for (const name of ["classic","slide","snacks","menu"]) {
   art[name] = new Image();
   art[name].src = "art/"+name+".png";
 }
@@ -29,6 +29,21 @@ function play(name) {
   a.play().catch(()=>{});
 }
 let state = "home", g, page, last = 0, remainder = 0;
+const music = new Audio("art/Sunrise-Skip.mp3");
+music.loop = true;
+let musicEnabled = false;
+function syncMusic() {
+  if(!musicEnabled || profile.muted || document.hidden || state==="pause") {
+    music.pause();
+    return;
+  }
+  music.volume = state==="play" ? .23 : .13;
+  if(music.paused) music.play().catch(()=>{}); // Retry on the next user gesture.
+}
+function enableMusic() {
+  musicEnabled = true;
+  syncMusic();
+}
 const chapter = () => journal.filter(([m])=>profile.meters>=m).length-1;
 const points = () => Math.floor(g.distance/40)+g.bonus;
 const dailyDate = () => new Date().toISOString().slice(0,10);
@@ -41,6 +56,7 @@ function randomSequence(seed) {
 }
 function show(next) {
   state = next;
+  syncMusic();
   $("article").classList.toggle("setup",next==="setup");
   $("#home").inert = next!=="home";
   $("#home").hidden = !["home","book","setup"].includes(next);
@@ -324,18 +340,7 @@ function text(msg,x,y,size,color="#fff8e5",align="center") {
   ctx.fillText(msg,x,y);
 }
 function world() {
-  // Mirror alternate passes to hide seams between landscapes.
-  const drift = g.distance%2560;
-  for(let i=0;i<3;i++) {
-    ctx.save();
-    ctx.translate(i*1280-drift+(i%2)*1280,0);
-    if(i%2) ctx.scale(-1,1);
-    const [top,height] = [[2,490],[496,463],[963,483]][g.map];
-    ctx.drawImage(art.routes,0,top,1086,height,0,0,1281,522);
-    ctx.restore();
-  }
-  // Keep fast-moving background lines behind the playable silhouettes.
-  box(0,0,1280,518,"#fff7e959");
+  scenery.draw(ctx,g.map,g.distance);
   box(0,518,1280,202,["#daaa88","#d69e93","#aa90ac"][g.map]);
   box(0,518,1280,4,"#773442");
   box(0,602,1280,4,"#773442");
@@ -475,7 +480,13 @@ const commands = {
   run:setup,go:()=>prepareRun(),daily:()=>prepareRun(true),retry:()=>prepareRun(g.daily,true),
   home:()=>show("home"),book:()=>book(),prev:()=>book(page-1),next:()=>book(page+1),
   pause,resume,end:finish,
-  mute:()=>{profile.muted=!profile.muted;save();updateSound();play("Collect");},
+  mute:()=>{
+    profile.muted=!profile.muted;
+    for(const sound of Object.values(sounds)) sound.muted=profile.muted;
+    save();
+    updateSound();
+    play("Collect");
+  },
   screen:()=> (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})
 };
 document.addEventListener("click",event=>{
@@ -484,11 +495,13 @@ document.addEventListener("click",event=>{
   if(button.dataset.route!==undefined) { route=Number(button.dataset.route); setup(); }
   else if(button.dataset.hero!==undefined) { hero=Number(button.dataset.hero); setup(); }
   else commands[button.dataset.do]();
+  enableMusic();
   button.blur();
 });
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 canvas.addEventListener("pointerdown",e=>{
   if(state!=="play") return;
+  enableMusic();
   const rect = canvas.getBoundingClientRect();
   if(e.button===2 || (e.pointerType==="touch" && e.clientX<rect.left+rect.width/2)) {
     slide();
@@ -503,6 +516,7 @@ document.addEventListener("keyup",e=>release(e.code));
 document.addEventListener("keydown",event=>{
   if(state==="loading") return;
   if(event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if(["Space","ArrowUp","Enter"].includes(event.code) && !event.target.closest("button")) enableMusic();
   if(state==="play" && ["ArrowDown","KeyS"].includes(event.code)) {
     event.preventDefault();
     slide();
@@ -523,7 +537,10 @@ document.addEventListener("keydown",event=>{
   }
 });
 window.addEventListener("blur",()=>{ if(g) g.held=null; pause(); });
-document.addEventListener("visibilitychange",()=>{ if(document.hidden) pause(); });
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) pause();
+  syncMusic();
+});
 if(matchMedia("(pointer: coarse)").matches) $(".hint").textContent = "Left: slide · Right: jump · Hold for height";
 if(!document.fullscreenEnabled) $('[data-do=screen]').hidden = true;
 updateSound();
