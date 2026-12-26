@@ -75,12 +75,26 @@ function hitSound(note) {
   transient(click,650,.58*strength,.068,"noise");
   if(note.grade==="perfect") transient(1450,1080,.14,.085,"sine",.012);
 }
-function setRecovery(recovering) {
+function shieldCue(active) {
+  g.shieldPulse={active,time:g.time};
+  if(profile.muted || !audio) return;
+  if(active) {
+    transient(360,1560,.26,.32,"sine");
+    transient(1250,2380,.17,.32,"sine",.08);
+    transient(2500,4200,.32,.08,"noise",.04);
+  } else {
+    transient(620,92,.34,.19,"triangle");
+    transient(3600,520,.62,.08,"noise");
+    transient(1040,205,.18,.13,"sine",.045);
+  }
+}
+function setRecovery(recovering,saved=false) {
   if(g.recovering!==recovering) {
     g.recovering=recovering;
     g.fadeStart=music.currentTime;
     g.fadeFrom=music.volume;
   }
+  if(saved) { shieldCue(false); return; }
   if(!recovering || profile.muted || !audio || audio.currentTime-lastMistake<.12) return;
   lastMistake=audio.currentTime;
   transient(330,95,.24,.16,"triangle");
@@ -272,7 +286,7 @@ function strike(lane) {
   if(t<.9 || t>=Rhythm.duration) return;
   const {blocked,miss}=g.chart;
   const n=Rhythm.strike(g.chart,t,lane);
-  if(!n || g.chart.miss>miss) setRecovery(true);
+  if(!n || g.chart.miss>miss) setRecovery(true,g.chart.blocked>blocked);
   g.attack={lane,time:t};
   if(!n) { effect(g.chart.blocked>blocked?"Shield save!":"Extra!","#ff968a"); return; }
   const perfect=n.grade==="perfect";
@@ -281,7 +295,7 @@ function strike(lane) {
   effect(perfect?"Perfect!":t<n.at?"Early · Good":"Late · Good",perfect?"#ffeb7b":"#adfbea");
   if(n.fruit) {
     effect("Shield!",mint);
-    play("Collect");
+    shieldCue(true);
   }
   g.fx.push({lane,time:t,kind:n.kind,boss:n.boss,fruit:n.fruit});
 }
@@ -339,11 +353,39 @@ const attacks=[
   [[78,448,268,350],[471,448,330,351],[883,442,315,368]],
   [[82,846,253,372],[468,842,296,375],[876,835,323,396]]
 ];
+function shieldAura(x,y) {
+  const pulse=g.shieldPulse;
+  const age=pulse?(g.time-pulse.time)/.36:1;
+  if(!g.chart.shield && age>=1) return;
+  ctx.save();
+  ctx.translate(x,y);
+  if(g.chart.shield) {
+    const r=111+(reducedMotion.matches?0:3*Math.cos(g.time*2*Math.PI/g.chart.beat));
+    const glow=ctx.createRadialGradient(0,0,50,0,0,r);
+    glow.addColorStop(0,"#baffef11");
+    glow.addColorStop(1,"#44ecc699");
+    oval(0,0,r,r,glow);
+    ctx.strokeStyle="#168b81";ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle="#f1fffb";ctx.lineWidth=5;ctx.lineCap="round";
+    ctx.beginPath();ctx.arc(0,0,r-8,3.7,4.4);ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,r-8,.42,.84);ctx.stroke();
+  }
+  if(age<1 && !reducedMotion.matches) {
+    ctx.globalAlpha=1-age;
+    for(let i=0;i<12;i++){
+      ctx.rotate(Math.PI/6);
+      const radius=pulse.active?145-38*age:104+65*age;
+      oval(radius,0,9,4,i%2?"#139c8b":"#ffffff");
+    }
+  }
+  ctx.restore();
+}
 function fighter() {
   const a=g.attack, age=a?g.time-a.time:10;
   const lift=a?.lane ? Math.max(0,1-Math.max(0,age-.13)/.16) : 0;
   const y=558-lift*208;
   oval(194,560,66,9,"#70203144");
+  shieldAura(age<.155?237:182,y-96);
   if(age<.24) {
     const [sx,sy,w,h]=attacks[g.hero][age<.155?1+a.lane:0];
     const size=195*w/h;
@@ -482,7 +524,7 @@ function frame() {
     g.distance=g.time*[360,440,520][g.map];
     const blocked=g.chart.blocked;
     if(Rhythm.expire(g.chart,g.time)) {
-      setRecovery(true);
+      setRecovery(true,g.chart.blocked>blocked);
       effect(g.chart.blocked>blocked?"Shield save!":"Miss!","#ff8b87");
     }
     const volume=stageLevel();
